@@ -62,7 +62,7 @@ export default function ModelInfoPanel({ modelInfo, onDownload, downloading }) {
                     ? 'Present ✓ — mlflow.pyfunc.load_model() will use this. predict_proba() NOT available on the resulting PyFuncModel.'
                     : 'Not registered in this model.'}
                 </div>
-                <div className={`explain-box ${hasSKLearn ? 'fixed' : 'info'}`}>
+                <div className={`explain-box ${hasSKLearn ? 'info' : 'broken'}`}>
                   <strong>sklearn flavor</strong><br />
                   {hasSKLearn
                     ? 'Present ✓ — mlflow.sklearn.load_model() will use this. predict_proba() IS available on the resulting Pipeline.'

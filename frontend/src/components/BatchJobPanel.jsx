@@ -132,10 +132,11 @@ export default function BatchJobPanel() {
         </div>
       </div>
 
-      {/* Deployment cards */}
-      <div className="deploy-cards">
-        {/* Broken */}
-        <div className="deploy-card broken">
+      {/* Deployment + Output: 2 rows x 2 cols */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: 'auto auto', gap: 16, marginBottom: 20 }}>
+
+        {/* Row 1 col 1 */}
+        <div style={{ borderRadius: 8, border: '2px solid var(--red-border)', background: 'var(--red-light)', padding: 16 }}>
           <h3>❌ Broken Deployment</h3>
           <p>
             Uses <code>batch_score_broken.py</code> —
@@ -156,8 +157,50 @@ export default function BatchJobPanel() {
           </button>
         </div>
 
-        {/* Fixed */}
-        <div className="deploy-card fixed">
+        {/* Row 1 col 2 */}
+        <div className="explain-box broken" style={{ marginTop: 0 }}>
+          <strong>Broken output (predictions.csv)</strong>
+          {brokenOut && !brokenOut.rows && (
+            <span style={{ marginLeft: 8, fontSize: '0.78rem', color: 'var(--gray-600)' }}>
+              {brokenOut.loading ? '⏳ Loading…' : `⚠ ${brokenOut.error}`}
+            </span>
+          )}
+          {brokenOut?.rows ? (
+            <>
+              <span style={{ marginLeft: 8, fontSize: '0.75rem', color: 'var(--gray-600)' }}>
+                {brokenOut.total_rows} rows
+              </span>
+              <br /><br />
+              <span style={{ fontSize: '0.78rem' }}>
+                CustomerId · predicted_label · <strong>probability_churn</strong> · proba_error
+              </span>
+              <div className="code-block" style={{ marginTop: 8, fontSize: '0.72rem' }}>
+                {(brokenOut.rows || []).slice(0, 4).map((row, i) => {
+                  const first3 = row.slice(0, 3).join('  ')
+                  const last = (row[3] || '').replace(/^"|"$/g, '')
+                  const truncLast = last.length > 50 ? last.slice(0, 50) + '\u2026' : last
+                  return <div key={i}>{first3}  &quot;{truncLast}&quot;</div>
+                })}
+              </div>
+            </>
+          ) : !brokenOut && (
+            <>
+              <br /><br />
+              CustomerId, predicted_label,{' '}
+              <strong>probability_churn (null)</strong>, proba_error
+              <div className="code-block" style={{ marginTop: 8, fontSize: '0.72rem', opacity: 0.6 }}>
+{`C00042  1  null  "AttributeError: ...
+C00107  0  null  "AttributeError: ...`}
+              </div>
+              <div style={{ marginTop: 8, fontSize: '0.72rem', color: 'var(--gray-500)', fontStyle: 'italic' }}>
+                Submit a broken job and click &#34;Load Output&#34; to see live data
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Row 2 col 1 */}
+        <div style={{ borderRadius: 8, border: '2px solid var(--green-border)', background: 'var(--green-light)', padding: 16 }}>
           <h3>✅ Fixed Deployment</h3>
           <p>
             Uses <code>batch_score_fixed.py</code> —
@@ -177,6 +220,46 @@ export default function BatchJobPanel() {
               : '▶ Submit Fixed Job'}
           </button>
         </div>
+
+        {/* Row 2 col 2 */}
+        <div className="explain-box info" style={{ marginTop: 0 }}>
+          <strong>Fixed output (predictions.csv)</strong>
+          {fixedOut && !fixedOut.rows && (
+            <span style={{ marginLeft: 8, fontSize: '0.78rem', color: 'var(--gray-600)' }}>
+              {fixedOut.loading ? '⏳ Loading…' : `⚠ ${fixedOut.error}`}
+            </span>
+          )}
+          {fixedOut?.rows ? (
+            <>
+              <span style={{ marginLeft: 8, fontSize: '0.75rem', color: 'var(--gray-600)' }}>
+                {fixedOut.total_rows} rows
+              </span>
+              <br /><br />
+              <span style={{ fontSize: '0.78rem' }}>
+                CustomerId · predicted_label · <strong>probability_churn</strong> · probability_retained
+              </span>
+              <div className="code-block" style={{ marginTop: 8, fontSize: '0.72rem' }}>
+                {(fixedOut.rows || []).slice(0, 4).map((row, i) => (
+                  <div key={i}>{row.join('  ')}</div>
+                ))}
+              </div>
+            </>
+          ) : !fixedOut && (
+            <>
+              <br /><br />
+              CustomerId, predicted_label,{' '}
+              <strong>probability_churn</strong>, probability_retained
+              <div className="code-block" style={{ marginTop: 8, fontSize: '0.72rem', opacity: 0.6 }}>
+{`C00042  1  0.8731  0.1269
+C00107  0  0.1204  0.8796`}
+              </div>
+              <div style={{ marginTop: 8, fontSize: '0.72rem', color: 'var(--gray-500)', fontStyle: 'italic' }}>
+                Submit a fixed job and click &#34;Load Output&#34; to see live data
+              </div>
+            </>
+          )}
+        </div>
+
       </div>
 
       {/* Job history */}
@@ -229,100 +312,7 @@ export default function BatchJobPanel() {
         </div>
       )}
 
-      {/* How to compare outputs */}
-      <div className="card" style={{ marginTop: 20 }}>
-        <div className="card-header neutral">📊 Comparing Output Files</div>
-        <div className="card-body">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
 
-            {/* ── BROKEN PANEL ── */}
-            <div className="explain-box broken">
-              <strong>Broken output (predictions.csv)</strong>
-              {brokenOut && !brokenOut.rows && (
-                <span style={{ marginLeft: 8, fontSize: '0.78rem', color: 'var(--gray-600)' }}>
-                  {brokenOut.loading ? '⏳ Loading…' : `⚠ ${brokenOut.error}`}
-                </span>
-              )}
-              {brokenOut?.rows ? (
-                <>
-                  <span style={{ marginLeft: 8, fontSize: '0.75rem', color: 'var(--gray-600)' }}>
-                    {brokenOut.total_rows} rows
-                  </span>
-                  <br /><br />
-                  <span style={{ fontSize: '0.78rem' }}>
-                    CustomerId · predicted_label · <strong>probability_churn</strong> · proba_error
-                  </span>
-                  <div className="code-block" style={{ marginTop: 8, fontSize: '0.72rem' }}>
-                    {(brokenOut.rows || []).slice(0, 4).map((row, i) => {
-                      const first3 = row.slice(0, 3).join('  ')
-                      const last = (row[3] || '').replace(/^"|"$/g, '')
-                      const truncLast = last.length > 50 ? last.slice(0, 50) + '\u2026' : last
-                      return <div key={i}>{first3}  &quot;{truncLast}&quot;</div>
-                    })}
-                  </div>
-                </>
-              ) : (
-                !brokenOut && (
-                  <>
-                    <br /><br />
-                    CustomerId, predicted_label,{' '}
-                    <strong>probability_churn (null)</strong>, proba_error
-                    <div className="code-block" style={{ marginTop: 8, fontSize: '0.72rem', opacity: 0.6 }}>
-{`C00042  1  null  "AttributeError: ...
-C00107  0  null  "AttributeError: ...`}
-                    </div>
-                    <div style={{ marginTop: 8, fontSize: '0.72rem', color: 'var(--gray-500)', fontStyle: 'italic' }}>
-                      Submit a broken job and click &#34;Load Output&#34; to see live data
-                    </div>
-                  </>
-                )
-              )}
-            </div>
-
-            {/* ── FIXED PANEL ── */}
-            <div className="explain-box fixed">
-              <strong>Fixed output (predictions.csv)</strong>
-              {fixedOut && !fixedOut.rows && (
-                <span style={{ marginLeft: 8, fontSize: '0.78rem', color: 'var(--gray-600)' }}>
-                  {fixedOut.loading ? '⏳ Loading…' : `⚠ ${fixedOut.error}`}
-                </span>
-              )}
-              {fixedOut?.rows ? (
-                <>
-                  <span style={{ marginLeft: 8, fontSize: '0.75rem', color: 'var(--gray-600)' }}>
-                    {fixedOut.total_rows} rows
-                  </span>
-                  <br /><br />
-                  <span style={{ fontSize: '0.78rem' }}>
-                    CustomerId · predicted_label · <strong>probability_churn</strong> · probability_retained
-                  </span>
-                  <div className="code-block" style={{ marginTop: 8, fontSize: '0.72rem' }}>
-                    {(fixedOut.rows || []).slice(0, 4).map((row, i) => (
-                      <div key={i}>{row.join('  ')}</div>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                !fixedOut && (
-                  <>
-                    <br /><br />
-                    CustomerId, predicted_label,{' '}
-                    <strong>probability_churn</strong>, probability_retained
-                    <div className="code-block" style={{ marginTop: 8, fontSize: '0.72rem', opacity: 0.6 }}>
-{`C00042  1  0.8731  0.1269
-C00107  0  0.1204  0.8796`}
-                    </div>
-                    <div style={{ marginTop: 8, fontSize: '0.72rem', color: 'var(--gray-500)', fontStyle: 'italic' }}>
-                      Submit a fixed job and click &#34;Load Output&#34; to see live data
-                    </div>
-                  </>
-                )
-              )}
-            </div>
-
-          </div>
-        </div>
-      </div>
     </div>
   )
 }

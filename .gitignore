@@ -51,3 +51,4 @@ locust_failures.csv
 locust_exceptions.csv
 locust_stats_history.csv
 DEMO_WALKTHROUGH.md
+generate_deck.py
